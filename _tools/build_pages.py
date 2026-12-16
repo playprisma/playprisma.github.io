@@ -41,7 +41,7 @@ home = r'''<section class="hero"><div class="wrap">
    <h1>Turn your game colours up to 300%.</h1>
   </div>
   <div class="in">
-   <p class="lead">Prisma is a 2.6 MB Windows app with a colour booster, your own crosshair, a stats and ping overlay, an aim test and 20+ game tweaks.</p>
+   <p class="lead">Prisma is a 2.7 MB Windows app with a colour booster, your own crosshair, a stats and ping overlay, an aim test and 20+ game tweaks.</p>
    <div class="ctas"><a class="btn pri" data-dl href="download.html"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download for Windows</a><a class="btn sec" href="demo.html">Try it in your browser</a></div>
    <p class="meta">Free · Windows 10 and 11 · No account needed</p>
   </div>
@@ -77,7 +77,7 @@ home = r'''<section class="hero"><div class="wrap">
 </div></section>
 
 <div class="final"><div class="wrap"><div class="box">
- <div><h2>Free, 2.6 MB, ready in a minute.</h2><p class="muted">Windows 10 and 11. No account needed.</p></div>
+ <div><h2>Free, 2.7 MB, ready in a minute.</h2><p class="muted">Windows 10 and 11. No account needed.</p></div>
  <div class="ctas" style="margin:0"><a class="btn pri" data-dl href="download.html"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download for Windows</a><a class="btn sec" href="demo.html">Try it in your browser</a></div>
 </div></div></div>
 
@@ -104,7 +104,7 @@ hero.addEventListener('mousemove',e=>{if(innerWidth<900)return;const r=hero.getB
 hero.addEventListener('mouseleave',()=>hs.style.transform='');
 }
 </script>'''
-page("index.html", "home", "Prisma · 300% colour, crosshair and aim test for Windows", "Prisma is a free 2.6 MB Windows app: colour up to 300%, a custom crosshair, a stats overlay, an aim test and 20+ game tweaks. No account needed.", home)
+page("index.html", "home", "Prisma · 300% colour, crosshair and aim test for Windows", "Prisma is a free 2.7 MB Windows app: colour up to 300%, a custom crosshair, a stats overlay, an aim test and 20+ game tweaks. No account needed.", home)
 
 def auth(title, sub, inner, foot=""):
     return f'''<div class="wrap auth"><div class="card"><h1>{title}</h1><p class="sub">{sub}</p>
@@ -193,7 +193,7 @@ page("account.html", "account", "Your account · Prisma", "Manage your Prisma ac
   <div class="actions"><button type="button" class="btn btn-danger" id="delConfirm" disabled>Delete forever</button><button type="button" class="btn btn-ghost" id="delCancel">Cancel</button></div></form>
 </dialog>''')
 
-page("download.html", "download", "Download Prisma for Windows", "Download the latest Prisma installer for Windows. Free, 2.6 MB, no account needed.", f'''
+page("download.html", "download", "Download Prisma for Windows", "Download the latest Prisma installer for Windows. Free, 2.7 MB, no account needed.", f'''
 <div class="wrap page">
   <h1>Download Prisma</h1><p class="muted">Free for Windows 10 and 11. One small installer, no account needed.</p>
   <div class="dl">
@@ -206,7 +206,7 @@ page("download.html", "download", "Download Prisma for Windows", "Download the l
     </div>
     <div class="card facts">
       <div><span class="muted">File</span><b>Prisma-Setup.exe</b></div>
-      <div><span class="muted">Size</span><b id="relSize">2.6 MB</b></div>
+      <div><span class="muted">Size</span><b id="relSize">2.7 MB</b></div>
       <div><span class="muted">System</span><b>Windows 10 / 11, 64-bit</b></div>
       <div><span class="muted">Graphics card</span><b>NVIDIA recommended</b></div>
       <div><span class="muted">Price</span><b>Free</b></div>
