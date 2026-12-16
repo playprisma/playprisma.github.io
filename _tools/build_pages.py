@@ -14,9 +14,9 @@ def page(name, slug, title, desc, body, sb=True):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <link rel="icon" href="assets/icon-64.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 {lib}<script src="config.js" defer></script>
-<script src="app.js?v=7" defer></script>
+<script src="app.js?v=8" defer></script>
 </head>
 <body data-page="{slug}">
 <header class="site"></header>
@@ -37,11 +37,11 @@ def ico(d):
 home = r'''<section class="hero"><div class="wrap">
  <div class="top">
   <div class="in">
-   <p class="new">New in V1.02: shadow boost, night mode and one-click game mode. <a href="#inside">See the tools</a></p>
+   <p class="new">New in V1.03: aim test, colour-blind modes and a refresh rate fix. <a href="#inside">See the tools</a></p>
    <h1>Turn your game colours up to 300%.</h1>
   </div>
   <div class="in">
-   <p class="lead">Prisma is a 2.6 MB Windows app with a colour booster, your own crosshair, an FPS and ping overlay and 20+ game tweaks.</p>
+   <p class="lead">Prisma is a 2.6 MB Windows app with a colour booster, your own crosshair, a stats and ping overlay, an aim test and 20+ game tweaks.</p>
    <div class="ctas"><a class="btn pri" data-dl href="download.html"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download for Windows</a><a class="btn sec" href="demo.html">Try it in your browser</a></div>
    <p class="meta">Free · Windows 10 and 11 · No account needed</p>
   </div>
@@ -86,7 +86,7 @@ home = r'''<section class="hero"><div class="wrap">
 const T=[
  ["Colour","Saturation up to 300%, brightness, contrast and gamma for your whole screen. Shadow boost brightens dark corners, night mode cuts blue light.","colour",["Before and after preview","Settings per monitor","Shadow boost","Night mode"]],
  ["Crosshair","Your own crosshair on top of any game. It never blocks your mouse.","crosshair",["10 built-in crosshairs","Any colour, size and gap","Share codes for friends"]],
- ["Overlay","FPS, CPU, GPU, RAM, GPU temperature, ping and playtime in a small corner box.","overlay",["Any corner","Text size and opacity","Ping, clock and playtime"]],
+ ["Overlay","CPU, GPU, RAM, GPU temperature, ping and playtime in a small corner box.","overlay",["Any corner","Text size and opacity","Ping, clock and playtime"]],
  ["Optimizer","20+ real Windows tweaks. Game mode frees RAM and turns on Game boost in one click.","optimize",["Game mode","Undo all","Says when a restart is needed"]],
  ["Game profiles","Finds your Steam and Epic games and switches to the right look when one starts.","games",["Find my games","Look and crosshair per game","Play button"]],
  ["Presets and hotkeys","Save looks and switch them with a key, even in the middle of a match.","binds",["5 built-in looks","Your own hotkeys","Optional cloud backup"]]];
@@ -104,7 +104,7 @@ hero.addEventListener('mousemove',e=>{if(innerWidth<900)return;const r=hero.getB
 hero.addEventListener('mouseleave',()=>hs.style.transform='');
 }
 </script>'''
-page("index.html", "home", "Prisma · 300% colour, crosshair and FPS overlay for Windows", "Prisma is a free 2.6 MB Windows app: colour up to 300%, a custom crosshair, an FPS and ping overlay and 20+ game tweaks. No account needed.", home)
+page("index.html", "home", "Prisma · 300% colour, crosshair and aim test for Windows", "Prisma is a free 2.6 MB Windows app: colour up to 300%, a custom crosshair, a stats overlay, an aim test and 20+ game tweaks. No account needed.", home)
 
 def auth(title, sub, inner, foot=""):
     return f'''<div class="wrap auth"><div class="card"><h1>{title}</h1><p class="sub">{sub}</p>
@@ -325,8 +325,10 @@ page("reviews.html", "reviews", "Reviews · Prisma", "What Prisma users say.", '
 SECS = [
  ("colour","Colour","Change how your whole screen looks.",[
   "<b>Saturation up to 300%</b>: up to 100% through your NVIDIA driver (digital vibrance), above that a Windows colour boost on top. Works without NVIDIA too.",
-  "<b>New: Shadow boost</b>: dark corners get brighter, bright parts stay the same. Spot enemies in the shadows.",
-  "<b>New: Night mode</b>: warmer colours and less blue light for late gaming.",
+  "<b>Shadow boost</b>: dark corners get brighter, bright parts stay the same. Spot enemies in the shadows.",
+  "<b>Night mode</b>: warmer colours and less blue light for late gaming.",
+  "<b>New: Colour-blind help</b>: filters for weak red, green or blue seeing (Protan, Deutan, Tritan) with a strength slider.",
+  "<b>New: RGB sliders</b>: make red, green or blue stronger or weaker on your whole screen.",
   "<b>Brightness</b> (−100 to +100, keeps black black), <b>Contrast</b> (50–150%, soft punch without lost detail) and <b>Gamma</b> (0.50–2.00).",
   "<b>Whole screen</b>: apply your look to your real monitor and your games. Turn it off for normal colours.",
   "<b>Filter on/off</b> button at the top to compare quickly.",
@@ -353,20 +355,24 @@ SECS = [
   "Live preview, save your own crosshairs, and <b>share codes</b> (<code>PRISMA-XH1-…</code>) for friends.",
   "Works in windowed and borderless games. Click-through, so it never blocks your mouse."]),
  ("overlay","Overlay","Your PC stats while you play.",[
-  "Shows <b>CPU use</b>, <b>GPU use</b>, <b>RAM</b>, <b>GPU temperature</b>, <b>video memory</b> and <b>FPS</b>.",
-  "<b>New:</b> <b>Ping</b>, <b>Clock</b> and <b>Playtime</b> (counts from when your game starts).",
+  "Shows <b>CPU use</b>, <b>GPU use</b>, <b>RAM</b>, <b>GPU temperature</b> and <b>video memory</b>.",
+  "<b>Ping</b>, <b>Clock</b> and <b>Playtime</b> (counts from when your game starts).",
   "Pick any corner, text size (9–24 pt) and opacity.",
-  "GPU numbers use your NVIDIA driver. FPS needs the free PresentMon.exe next to Prisma.exe and Prisma started as administrator."]),
+  "GPU numbers use your NVIDIA driver.",
+  "<b>New: Game stats</b>: when a game closes you see your playtime, GPU use, hottest temperature and total time in that game."]),
  ("optimize","Optimizer","20 real Windows tweaks for smoother games. All can be undone.",[
   "High performance power plan · Game Mode · Background recording off · Windowed game boost",
   "Mouse acceleration off · Sticky Keys popup off · Pop-up notifications off · Background apps off",
   "Transparency off · Window animations off · Game Bar popups off · Taskbar animations off",
   "Menus open instantly · Windows tips off · Faster key repeat · Faster startup apps",
   "Fullscreen optimizations off · Visual effects: best performance · Crash popups off",
-  "<b>New: Game mode</b>: one click frees RAM, turns on Game boost and your colours. Press it right before you play.",
+  "<b>Game mode</b>: one click frees RAM, turns on Game boost and your colours. Press it right before you play.",
   "<b>Game boost</b>: your games get high CPU priority and the best graphics card when they start.",
   "<b>Optimize all</b> in one click, or turn single tweaks on and off. <b>Undo all</b> puts everything back.",
-  "Tools: <b>Free up RAM</b>, <b>Clean temp files</b>, <b>Empty recycle bin</b> and <b>Flush DNS cache</b>.", "Tweaks that need a restart say so, so you know when they kick in."]),
+  "Tools: <b>Free up RAM</b>, <b>Clean temp files</b>, <b>Empty recycle bin</b> and <b>Flush DNS cache</b>.",
+  "<b>New: Refresh rate check</b>: finds screens running below their max Hz (like 60 instead of 144) and fixes it in one click.",
+  "<b>New: Ping to game regions</b>: your ping to 12 server regions in Europe, the US, Asia and more.",
+  "<b>New: Aim test</b>: flick to 20 targets. Prisma tells you if you overflick or underflick and what sensitivity to try (Valorant, CS2, Apex, R6 Siege, Fortnite or cm/360). Results vary.", "Tweaks that need a restart say so, so you know when they kick in."]),
  ("binds","Binds","Control Prisma without leaving your game.",[
   "Hotkeys for: Filter on/off, Whole screen on/off, Crosshair on/off, Show/hide Prisma and Reset all displays.",
   "Use any key with Ctrl, Alt or Shift, for example <code>Ctrl + Alt + F</code>.",
