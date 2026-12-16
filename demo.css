@@ -98,3 +98,9 @@
 
 #prisma .nb .g{font:16px "Segoe UI Symbol","DejaVu Sans",sans-serif;font-variant-emoji:text}#prisma .nb .g.emo{font-family:"Segoe UI Emoji","Noto Color Emoji",sans-serif;font-variant-emoji:emoji}
 #prisma,#prisma .rb,#prisma .pill,#prisma .tb{font-family:"Segoe UI","Open Sans",system-ui,sans-serif!important}
+#prisma .pbg{position:absolute;left:0;top:0;pointer-events:none}
+#prisma .rp,#prisma .tw{background:var(--fillA)}
+#prisma .pop,#prisma .dlg{background:var(--fill);border:1px solid var(--acc);box-sizing:border-box}
+#prisma .dlg{border-color:var(--line);box-shadow:inset 0 4px 0 var(--acc),0 20px 60px rgba(0,0,0,.6)}
+#prisma .rb.sel{color:#fff}
+.aimrun{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483000;cursor:none}

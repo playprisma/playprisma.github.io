@@ -30,6 +30,43 @@
 
   host.innerHTML = "";
   const root = document.createElement("div"); root.id = "prisma"; host.appendChild(root);
+  // starry sky with a soft glow, like Fx.Ensure in the app. Panels are a bit see-through.
+  const bgC = document.createElement("canvas"); bgC.className = "pbg"; bgC.width = W; bgC.height = H; root.appendChild(bgC);
+  const bgSky = document.createElement("canvas"); bgSky.width = W; bgSky.height = H;
+  let bgLevel = 50, twk = [], bgPh = 0, bgLast = 0; let splashBg = null;
+  function drawBg() {
+    const g = bgSky.getContext("2d"); g.fillStyle = css(L.bg); g.fillRect(0, 0, W, H); twk = [];
+    if (bgLevel > 0) {
+      const al = Math.min(120, bgLevel * 0.8) / 255, big = Math.max(W, H);
+      const glow = (x, y, r, c, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r), q = c.join(",");
+        gr.addColorStop(0, `rgba(${q},${a})`); gr.addColorStop(0.25, `rgba(${q},${a * 0.75})`); gr.addColorStop(0.6, `rgba(${q},${a * 0.35})`); gr.addColorStop(1, `rgba(${q},0)`);
+        g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+      glow(W * 0.92, H * 0.02, big * 0.7, L.acc, al); glow(W * 0.05, H * 1.02, big * 0.6, L.acc2, al * 0.75); glow(W * 0.5, H * 0.55, big * 0.45, L.acc, al / 5);
+      let seed = 7;
+      const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const lv = Math.min(1.5, bgLevel / 60), tint = L.acc.map((v) => (v + 255) >> 1);
+      for (let i = 0; i < 2600; i++) {
+        const x = rnd() * 2560, y = rnd() * 1440, m = rnd(), t = rnd(), tw = rnd();
+        if (x >= W || y >= H) continue;
+        const a = Math.min(255, (45 + 200 * Math.pow(m, 2.5)) * lv) / 255, sz = m > 0.985 ? 2.6 : m > 0.9 ? 1.7 : m > 0.6 ? 1.2 : 0.9;
+        const col = t < 0.2 ? tint : t < 0.3 ? [200, 220, 255] : WHITE;
+        if ((m > 0.55 && tw < 0.45) || m > 0.985) { twk.push({ x, y, s: m > 0.985 ? 2.8 : sz + 0.6, a: Math.min(1, a + 60 / 255), c: col.join(","), sp: 0.6 + tw * 3, o: t * 6.283 }); continue; }
+        g.fillStyle = `rgba(${col.join(",")},${a})`; g.beginPath(); g.arc(x, y, sz / 2, 0, 7); g.fill();
+      }
+    }
+    paintBg();
+  }
+  function paintBg() {
+    const g = bgC.getContext("2d"); g.drawImage(bgSky, 0, 0); g.lineWidth = 1;
+    twk.forEach((q) => {
+      const k = 0.5 + 0.5 * Math.sin(bgPh * q.sp + q.o), a = q.a * (0.05 + 0.95 * k * k), z = q.s * (0.5 + k);
+      if (q.s > 2.5) { const l = 3 + 9 * k; g.strokeStyle = `rgba(${q.c},${a / 2})`; g.beginPath(); g.moveTo(q.x - l, q.y); g.lineTo(q.x + l, q.y); g.moveTo(q.x, q.y - l); g.lineTo(q.x, q.y + l); g.stroke();
+        g.fillStyle = `rgba(${q.c},${a / 5})`; g.beginPath(); g.arc(q.x, q.y, z * 2, 0, 7); g.fill(); }
+      g.fillStyle = `rgba(${q.c},${a})`; g.beginPath(); g.arc(q.x, q.y, z / 2, 0, 7); g.fill();
+    });
+    if (splashBg && splashBg.parentNode.style.display !== "none") splashBg.getContext("2d").drawImage(bgC, 0, 0);
+  }
+  (function bgLoop(t) { if (animOn && twk.length && t - bgLast > 33 && !document.hidden) { bgLast = t; bgPh += 0.1; paintBg(); } requestAnimationFrame(bgLoop); })(0);
   const radEls = [], radCards = [], tiles = [];
   const fit = () => { const s = Math.min(1, host.clientWidth / W); root.style.transform = `scale(${s})`; host.style.height = H * s + "px"; };
   addEventListener("resize", fit);
@@ -41,12 +78,13 @@
       pb: t.glow ? mix(t.line, t.acc, 0.6) : t.line, pg1: t.acc2, pg2: mix(t.acc2, t.acc, 0.6), pg1h: mix(t.acc2, t.acc, 0.5), pg2h: t.acc,
       pt: t.acc[0] + t.acc[1] + t.acc[2] > 600 ? BLACK : WHITE };
     for (const k in v) root.style.setProperty("--" + k, css(v[k]));
+    root.style.setProperty("--fillA", `rgba(${t.fill.join(",")},0.8)`);
     root.style.setProperty("--pbw", t.glow ? "2px" : "1px"); root.style.setProperty("--rad", rad);
     document.documentElement.style.setProperty("--pacc", css(t.acc));
     radEls.forEach(([e, h]) => (e.style.borderRadius = R(h) + "px"));
     radCards.forEach((c) => (c.style.borderRadius = Math.min(rad, 24) + "px"));
     tiles.forEach((tl, i) => tl.draw(i === themeIdx));
-    drawPreview(); drawStrip(); if (xprevDraw) xprevDraw(); refreshLogoImg();
+    drawPreview(); drawStrip(); if (xprevDraw) xprevDraw(); refreshLogoImg(); drawBg();
   }
 
   // builders
@@ -169,7 +207,7 @@
   const allBtn = rbtn(ctrl, "All displays", 734, 12, 120, 32, 1, () => { allMode = !allMode; allBtn.classList.toggle("sel", allMode); d1.classList.toggle("sel", !allMode); msg.textContent = allMode ? "All displays now share the same settings." : ""; });
   const d1 = rbtn(ctrl, "Display 1", 618, 12, 104, 32, 1, () => { allMode = false; allBtn.classList.remove("sel"); d1.classList.add("sel"); msg.textContent = ""; });
   d1.classList.add("sel");
-  const pages = pageNames.map(() => { const p = box(ctrl, "page lay", 6, 46, 904, 148); p.style.display = "none"; p.style.background = "var(--fill)"; return p; });
+  const pages = pageNames.map(() => { const p = box(ctrl, "page lay", 6, 46, 904, 148); p.style.display = "none"; p.style.background = "transparent"; return p; });
 
   // page 0: colour
   const cp = pages[0], bars = [], vals = [];
@@ -185,8 +223,8 @@
   const screenT = toggle(cp, "Whole screen: on", "Whole screen: off", 18, 66, 230, 38, false, (v) => { screenOn = v; applyScreen(); updateStatus(); });
   toggle(cp, "Shadow boost", "Shadow boost", 256, 66, 160, 38, false, (v) => { shadowOn = v; updatePreview(); applyScreen(); msg.textContent = v ? "Shadow boost on. Dark corners are brighter, so enemies are easier to see." : "Shadow boost off."; });
   toggle(cp, "Night mode", "Night mode", 422, 66, 160, 38, false, (v) => { nightOn = v; updatePreview(); applyScreen(); msg.textContent = v ? "Night mode on. Warmer colours, less blue light for late gaming." : "Night mode off."; });
-  rbtn(cp, "Reset this display", 590, 68, 150, 34, 2, () => resetDisplay());
-  rbtn(cp, "Reset all displays", 750, 68, 150, 34, 2, () => resetDisplay());
+  const tintB = rbtn(cp, "", 590, 68, 220, 34, 2, () => openTint());
+  rbtn(cp, "Reset all", 818, 68, 82, 34, 2, () => resetDisplay());
   const status = label(cp, "", 18, 108, 880, 20, "#fff", 9.5, true);
   const msg = label(cp, "", 18, 128, 880, 20, MUTE, 9);
 
@@ -319,11 +357,11 @@
   mksw(se, "Instant mode", 18, 100, false, (v) => { animOn = !v; root.classList.toggle("instant", v); });
   label(se, "Turn this on if your Prisma is lagging. It turns off all motion.", 18, 142, 320, 34, MUTE, 8.5);
   mksw(se, "Sound cues", 18, 178, false, (v) => { soundOn = v; snd(1); });
-  mksw(se, "Start animation", 350, 178, true, (v) => (warpOn = v));
   mksw(se, "Show start screen", 350, 8, true);
-  mksw(se, "Keep colours applied", 350, 54, false);
-  mksw(se, "Background animation", 350, 100, true, (v) => root.classList.toggle("nobg", !v));
-  label(se, "A light streak under the title bar.", 350, 144, 320, 24, MUTE, 8.5);
+  mksw(se, "Keep colours applied", 350, 51, false);
+  mksw(se, "Background glow", 350, 94, true, (v) => { bgLevel = v ? 60 : 0; root.classList.toggle("nobg", !v); drawBg(); });
+  mksw(se, "Auto-update", 350, 137, true);
+  mksw(se, "Start animation", 350, 180, true, (v) => (warpOn = v));
   rbtn(se, "Open settings folder", 690, 10, 200, 34, 2, () => (updMsg.textContent = "In the app this opens %APPDATA%\\Prisma."));
   rbtn(se, "Reset Prisma settings", 690, 54, 200, 34, 2, () => { resetDisplay(); screenOn = false; screenT.set(false); applyScreen(); rad = 18; roundS.set(18, true); setTheme(2); updateStatus(); msg.textContent = "Prisma settings were reset."; });
   rbtn(se, "Replay tour", 690, 98, 200, 34, 2, () => startTour());
@@ -332,11 +370,10 @@
 
   // page 4: about
   const ab = pages[4]; ab.classList.add("scroll");
-  const aTitle = ["Beta version", "About Prisma", "How to use it", "Rainbow Six Siege", "Start-up and closing", "Troubleshooting", "About us"];
+  const aTitle = ["Beta version", "About Prisma", "How to use it", "Start-up and closing", "Troubleshooting", "About us"];
   const aText = ["Prisma is in beta. It is still being tested, so it might be a bit laggy or have small bugs, especially when you drag the sliders very fast or use several big monitors. If something looks wrong, restart Prisma or press Reset all displays. Thank you for trying it!",
     "Prisma is a game toolkit for Windows PCs. It changes saturation (through your NVIDIA driver), brightness, contrast and gamma for every monitor, and it also has Windows optimizations for smoother games, a crosshair overlay, hotkeys and themes. More tools are coming.",
     "1. Move the sliders and drag the line on the picture to compare before and after.  2. Press Load screenshot to add your own pictures. Click one in the strip to switch to it, or click the x on it to delete it.  3. Turn on Whole screen to apply the look to your real screen.  4. Save looks you like on the Presets tab.",
-    "Run Siege in borderless or windowed mode for the most reliable result. Prisma changes your whole display through the driver and Windows, it does not touch the game. Check Ubisoft's rules about colour tools before using it in ranked matches.",
     "Start with Windows opens Prisma minimised when you sign in. Minimising keeps it running as normal. Closing the window leaves your colours applied. Turn Whole screen off first if you want normal colours back.",
     "If saturation does nothing, update your NVIDIA driver and restart Prisma. The message under the sliders shows the exact reason. If colours look wrong, press Reset all displays or turn Whole screen off. Your settings are stored in %APPDATA%\\Prisma.",
     "Prisma is a small personal project made for gamers who want their games to look and run better. New tools are added all the time. Accounts let you sync your looks to another PC. Version V1.03."];
@@ -390,6 +427,19 @@
   cleanCard.btn.onclick = () => { cleanCard.desc("Cleaning, one moment..."); setTimeout(() => cleanCard.desc("Removed 214 files (381 MB). Files in use were skipped. (Demo: nothing was deleted.)"), 900); };
   binCard.btn.onclick = () => binCard.desc("Done! Your Recycle Bin is empty. (Demo: nothing was deleted.)");
   dnsCard.btn.onclick = () => dnsCard.desc("Done! The DNS cache was cleared. (Demo)");
+  const hzCard = card("Refresh rate check", "Many PCs run the screen at 60 Hz even when it can do 144 Hz or more. This checks and fixes it.", 0, rows * 100 + 400, 896, "Check & fix");
+  const pingCard = card("Ping to game regions", "Shows your ping to the server regions online games use, so you can pick the best one.", 0, rows * 100 + 500, 896, "Test");
+  const aimCard = card("Aim test", "A quick flick test. Tells you if you overflick or underflick and what sensitivity to try.", 0, rows * 100 + 600, 896, "Start");
+  box(optScroll, "", 0, rows * 100 + 700, 1, 1);
+  hzCard.btn.onclick = () => {
+    hzCard.desc("Checking...");
+    let n = 0, t0 = 0;
+    (function f(t) { if (!t0) t0 = t; n++; if (t - t0 < 1000) return requestAnimationFrame(f);
+      const raw = (n - 1) * 1000 / (t - t0), hz = [60, 75, 90, 100, 120, 144, 165, 170, 180, 200, 240, 280, 360, 480].reduce((a, b) => (Math.abs(b - raw) < Math.abs(a - raw) ? b : a));
+      hzCard.desc("This screen runs at about " + hz + " Hz. (Demo: the app also reads the highest Hz your screen can do and switches to it.)"); })(0);
+  };
+  pingCard.btn.onclick = () => openPing();
+  aimCard.btn.onclick = () => openAim();
 
   // crosshair
   const xhPanel = bigPanel();
@@ -640,16 +690,28 @@
     if (sh) { const lift = Math.pow(v, 0.55); v = v + (lift - v) * (1 - v) * (1 - v); }
     return Math.pow(v, 1 / g); };
   const lutFor = (bri, con, gam, sh, mul) => { const lut = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) lut[i] = Math.round(curve(i / 255, bri, con, gam, sh) * (mul || 1) * 255); return lut; };
-  const NIGHT = [1, 0.86, 0.6];
+  const NIGHT = [1, 0.86, 0.6], RGB = [100, 100, 100], CBNames = ["Off", "Protan", "Deutan", "Tritan"];
+  const CBInfo = ["Normal colours.", "For weak red seeing (protanopia). Reds move toward colours you can tell apart.", "For weak green seeing (deuteranopia, the most common). Greens and reds get easier to tell apart.", "For weak blue seeing (tritanopia). Blues and yellows get easier to tell apart."];
+  let CB = 0, CBStr = 100;
+  const chF = (v, ch) => { const m = RGB[ch] / 100; if (m < 1) v *= m; else if (m > 1 && v > 0) v = Math.pow(v, 1 / m); if (nightOn) v *= NIGHT[ch]; return v < 0 ? 0 : v > 1 ? 1 : v; };
+  const lutCh = (ch) => { const lut = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) lut[i] = Math.round(chF(curve(i / 255, S.bri, S.con, S.gam, shadowOn), ch) * 255); return lut; };
+  function cbMat() {
+    if (CB < 1 || CBStr <= 0) return null;
+    const sim = CB === 1 ? [0.567, 0.433, 0, 0.558, 0.442, 0, 0, 0.242, 0.758] : CB === 2 ? [0.625, 0.375, 0, 0.7, 0.3, 0, 0, 0.3, 0.7] : [0.95, 0.05, 0, 0, 0.433, 0.567, 0, 0.475, 0.525];
+    const sh = CB === 3 ? [1, 0, 0.7, 0, 1, 0.7, 0, 0, 0] : [0, 0, 0, 0.7, 1, 0, 0.7, 0, 1], k = Math.min(100, CBStr) / 100, m = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { let e = 0; for (let j = 0; j < 3; j++) e += sh[r * 3 + j] * ((j === c ? 1 : 0) - sim[j * 3 + c]); m[r * 3 + c] = (r === c ? 1 : 0) + e * k; }
+    return m;
+  }
   const satF = () => { let f = S.sat <= 100 ? S.sat / S.def : (100 / S.def) * (1 + (S.sat - 100) / 100); return Math.min(6, f); };
   function updatePreview() {
     if (!srcData) return drawPreview();
-    const sf = filterOn ? satF() : 1, lut = filterOn ? lutFor(S.bri, S.con, S.gam, shadowOn) : lutFor(0, 100, 100),
-      lutG = filterOn && nightOn ? lutFor(S.bri, S.con, S.gam, shadowOn, NIGHT[1]) : lut, lutB = filterOn && nightOn ? lutFor(S.bri, S.con, S.gam, shadowOn, NIGHT[2]) : lut;
+    const sf = filterOn ? satF() : 1, id = lutFor(0, 100, 100), lut = filterOn ? lutCh(0) : id, lutG = filterOn ? lutCh(1) : id, lutB = filterOn ? lutCh(2) : id, m = filterOn ? cbMat() : null;
     const p = srcData.data, o = new ImageData(srcData.width, srcData.height), d = o.data, c = (v) => (v < 0 ? 0 : v > 255 ? 255 : v) | 0;
     for (let i = 0; i < p.length; i += 4) {
       const rd = p[i], gr = p[i + 1], bl = p[i + 2], l = 0.299 * rd + 0.587 * gr + 0.114 * bl;
-      d[i] = lut[c(l + (rd - l) * sf)]; d[i + 1] = lutG[c(l + (gr - l) * sf)]; d[i + 2] = lutB[c(l + (bl - l) * sf)]; d[i + 3] = 255;
+      let r1 = c(l + (rd - l) * sf), g1 = c(l + (gr - l) * sf), b1 = c(l + (bl - l) * sf);
+      if (m) { const r2 = m[0] * r1 + m[1] * g1 + m[2] * b1, g2 = m[3] * r1 + m[4] * g1 + m[5] * b1, b2 = m[6] * r1 + m[7] * g1 + m[8] * b1; r1 = c(r2); g1 = c(g2); b1 = c(b2); }
+      d[i] = lut[r1]; d[i + 1] = lutG[g1]; d[i + 2] = lutB[b1]; d[i + 3] = 255;
     }
     afterCanvas.getContext("2d").putImageData(o, 0, 0);
     drawPreview();
@@ -707,8 +769,10 @@
   function applyScreen() {
     if (!(screenOn && filterOn)) { document.documentElement.style.filter = ""; return; }
     const s = satF(), a = 1 - s, lr = 0.299 * a, lg = 0.587 * a, lb = 0.114 * a;
-    document.getElementById("pfm").setAttribute("values", `${lr + s} ${lg} ${lb} 0 0 ${lr} ${lg + s} ${lb} 0 0 ${lr} ${lg} ${lb + s} 0 0 0 0 0 1 0`);
-    ["pfr", "pfg", "pfb"].forEach((id, ch) => document.getElementById(id).setAttribute("tableValues", Array.from(lutFor(S.bri, S.con, S.gam, shadowOn, nightOn ? NIGHT[ch] : 1), (v) => (v / 255).toFixed(4)).join(" ")));
+    const sm = [lr + s, lg, lb, lr, lg + s, lb, lr, lg, lb + s], cb = cbMat() || [1, 0, 0, 0, 1, 0, 0, 0, 1], mm = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) mm[r * 3 + c] = cb[r * 3] * sm[c] + cb[r * 3 + 1] * sm[3 + c] + cb[r * 3 + 2] * sm[6 + c];
+    document.getElementById("pfm").setAttribute("values", `${mm[0]} ${mm[1]} ${mm[2]} 0 0 ${mm[3]} ${mm[4]} ${mm[5]} 0 0 ${mm[6]} ${mm[7]} ${mm[8]} 0 0 0 0 0 1 0`);
+    ["pfr", "pfg", "pfb"].forEach((id, ch) => document.getElementById(id).setAttribute("tableValues", Array.from(lutCh(ch), (v) => (v / 255).toFixed(4)).join(" ")));
     document.documentElement.style.filter = "url(#prismaScreen)";
   }
   function updateStatus() {
@@ -717,6 +781,35 @@
   }
   function setVals(v) { [S.sat, S.bri, S.con, S.gam] = v; bars.forEach((b, k) => { b.set(S[keys[k]], true); vals[k].textContent = fmt(k, S[keys[k]]); }); updatePreview(); applyScreen(); }
   function resetDisplay() { setVals([S.def, 0, 100, 100]); }
+  function tintText() {
+    const on = RGB.some((v) => v !== 100), cb = CB > 0;
+    tintB.textContent = cb ? CBNames[CB] + (on ? " + RGB" : " mode") : on ? "RGB: " + RGB.join(" ") : "RGB / Colour-blind";
+    tintB.classList.toggle("sel", on || cb);
+  }
+  const relPos = (e) => { let x = 0, y = 0; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; };
+  const tintP = box(root, "pop", 0, 0, 320, 352); tintP.style.display = "none"; tintP.style.zIndex = 14;
+  const tintVl = [], tintSl = [], cbB = [];
+  ["Red", "Green", "Blue"].forEach((n, c) => {
+    label(tintP, n, 14, 40 + c * 48, 80, 20, ["rgb(248,113,113)", "rgb(74,222,128)", "rgb(96,165,250)"][c], 9.5, true);
+    tintVl[c] = label(tintP, "100%", 236, 40 + c * 48, 70, 20, "#fff", 9.5, true, "right");
+    tintSl[c] = slider(tintP, 8, 60 + c * 48, 304, 50, 150, 100, (v) => { RGB[c] = v; tintVl[c].textContent = v + "%"; updatePreview(); applyScreen(); tintText(); });
+  });
+  label(tintP, "Colour-blind help", 14, 196, 200, 22, "#fff", 10, true);
+  const cbInfo = label(tintP, CBInfo[0], 14, 256, 292, 34, MUTE, 8.5);
+  const cbV = label(tintP, "Strength 100%", 14, 292, 200, 20, MUTE, 9);
+  const cbS = slider(tintP, 8, 312, 304, 20, 100, 100, (v) => { CBStr = v; cbV.textContent = "Strength " + v + "%"; updatePreview(); applyScreen(); tintText(); });
+  const cbPick = (i) => { CB = i; cbB.forEach((b, k) => b.classList.toggle("sel", k === i)); cbInfo.textContent = CBInfo[i]; updatePreview(); applyScreen(); tintText(); };
+  CBNames.forEach((n, i) => { cbB[i] = rbtn(tintP, n, 14 + i * 74, 220, 70, 30, 2, () => { cbPick(i); if (i > 0) msg.textContent = "Colour-blind help is on. It shows in windowed and borderless games, not in exclusive fullscreen." + (screenOn ? "" : " Turn on Whole screen to use it."); }); });
+  cbB[0].classList.add("sel");
+  rbtn(tintP, "Reset", 226, 6, 80, 28, 2, () => { RGB.fill(100); tintSl.forEach((s2) => s2.set(100, true)); tintVl.forEach((l) => (l.textContent = "100%")); CBStr = 100; cbS.set(100, true); cbV.textContent = "Strength 100%"; cbPick(0); });
+  function openTint() {
+    if (tintP.style.display !== "none") { tintP.style.display = "none"; return; }
+    const [x, y] = relPos(tintB);
+    let top = y + 34 + 6; if (top + 352 > H) top = y - 352 - 6;
+    tintP.style.left = Math.min(W - 320, x) + "px"; tintP.style.top = top + "px"; tintP.style.display = "";
+  }
+  document.addEventListener("pointerdown", (e) => { if (tintP.style.display !== "none" && !tintP.contains(e.target) && !tintB.contains(e.target)) tintP.style.display = "none"; });
+  tintText();
   function savePreset() { let n = pname.value.trim().replace(/\|/g, ""); if (!n) n = "Look " + (pnames.length + 1); if (!pvals[n]) pnames.push(n); pvals[n] = [S.sat, S.bri, S.con, S.gam]; pname.value = ""; rebuildPresets(); refreshGames(); }
   function rebuildPresets() {
     plist.innerHTML = "";
@@ -760,6 +853,7 @@
 
   // splash + warp
   const splash = box(root, "splash", 0, 0, 1178, 788);
+  splashBg = box(splash, "pbg", -1, -1, W, H, "canvas"); splashBg.width = W; splashBg.height = H; paintBg();
   const slogo = box(splash, "", (W - 150) / 2, 190, 150, 150); slogo.innerHTML = logoSvg(150);
   label(splash, "P R I S M A", 0, 352, W, 56, "#fff", 28, true, "center").style.lineHeight = "56px";
   label(splash, "Your game toolkit", 0, 410, W, 26, MUTE, 11, false, "center").style.lineHeight = "26px";
@@ -817,7 +911,181 @@
   label(askP, "Popular questions", 18, 188, 300, 20, MUTE, 9);
   const askQ = flow(askP, 14, 210, 438, 250);
   AQ.forEach(([q, n]) => flowBtn(askQ, q, false, () => (askOut.textContent = q + "\n\n" + AskA[n])));
+  rbtn(root, "Aim test", 428, 16, 88, 32, 2, () => openAim());
   rbtn(root, "?  Ask Prisma", 818, 16, 124, 32, 2, () => { const o = askP.style.display === "none"; askP.style.display = o ? "" : "none";  });
+
+  // dialogs (like the app's pop-up windows)
+  function dlg(w, h) { const sh = box(root, "dshield", 0, 0, W, H); sh.style.zIndex = 30; const d = box(sh, "dlg", (W - w) / 2, (H - h) / 2, w, h); d.close = () => sh.remove(); return d; }
+  const PingReg = [["EU West (Ireland)", "eu-west-1"], ["EU Central (Frankfurt)", "eu-central-1"], ["EU North (Stockholm)", "eu-north-1"], ["UK (London)", "eu-west-2"], ["US East (Virginia)", "us-east-1"], ["US Central (Ohio)", "us-east-2"], ["US West (Oregon)", "us-west-2"], ["Brazil (Sao Paulo)", "sa-east-1"], ["Middle East (Bahrain)", "me-south-1"], ["Asia (Singapore)", "ap-southeast-1"], ["Asia (Tokyo)", "ap-northeast-1"], ["Australia (Sydney)", "ap-southeast-2"]];
+  async function webPing(host) {
+    let best = -1;
+    for (let i = 0; i < 4; i++) {
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 3000), t = performance.now();
+      try { await fetch("https://" + host + "/?p=" + Math.random(), { mode: "no-cors", cache: "no-store", signal: ac.signal }); } catch (e) { clearTimeout(to); return best; }
+      clearTimeout(to); const v = Math.round(performance.now() - t);
+      if (i > 0 && (best < 0 || v < best)) best = v;
+    }
+    return best;
+  }
+  function openPing() {
+    const n = PingReg.length, d = dlg(460, 172 + n * 28); let closed = false;
+    label(d, "Ping to game regions", 24, 20, 400, 30, "#fff", 15, true);
+    label(d, "Many online games have servers in these regions. Lower is better. Your ping in a game can be a bit different.", 24, 54, 412, 36, MUTE, 9);
+    const ms = PingReg.map((r, i) => { label(d, r[0], 24, 98 + i * 28, 260, 22, "#fff", 10); return label(d, "...", 300, 98 + i * 28, 136, 22, MUTE, 10, true, "right"); });
+    const best = label(d, "Testing...", 24, 108 + n * 28, 300, 22, ACC, 10, true);
+    label(d, "Browser estimate. The app measures more exactly.", 24, 132 + n * 28, 300, 20, MUTE, 8.5);
+    rbtn(d, "Close", 336, 172 + n * 28 - 50, 100, 34, 2, () => { closed = true; d.close(); });
+    (async () => {
+      let bi = -1, bv = 0;
+      for (let i = 0; i < n && !closed; i++) {
+        const v = await webPing("dynamodb." + PingReg[i][1] + ".amazonaws.com");
+        if (v >= 0 && (bi < 0 || v < bv)) { bi = i; bv = v; }
+        ms[i].textContent = v < 0 ? "no answer" : v + " ms"; ms[i].style.color = v < 0 ? MUTE : v < 60 ? "rgb(74,222,128)" : v < 120 ? "rgb(250,204,21)" : "rgb(248,113,113)";
+      }
+      best.textContent = bi < 0 ? "No answers. Check your internet." : "Best: " + PingReg[bi][0] + ", " + bv + " ms";
+    })();
+  }
+  const AimGames = ["Valorant", "CS2", "Apex Legends", "R6 Siege", "Fortnite", "Other (cm/360)"], AimYaw = [0.07, 0.022, 0.022, 0.00572958, 0.005555, 0], AimDef = ["0.4", "1.5", "1.5", "10", "8", "35"];
+  let aimGame = 0, aimDpi = 800, aimSens = "";
+  const parseNum = (t) => { const v = parseFloat(String(t).trim().replace(",", ".")); return isFinite(v) && v > 0 ? v : NaN; };
+  function openAim() {
+    const d = dlg(460, 384);
+    label(d, "Aim test", 24, 20, 400, 30, "#fff", 15, true);
+    label(d, "Flick to 20 targets. Prisma checks if you go too far (overflick) or stop short, and tells you what sensitivity to try.", 24, 54, 412, 38, MUTE, 9);
+    label(d, "Your game", 24, 100, 200, 20, "#fff", 9.5, true);
+    const sl = label(d, "", 24, 214, 200, 20, "#fff", 9.5, true), sb = textbox(d, 24, 238, 180);
+    label(d, "Mouse DPI", 240, 214, 180, 20, "#fff", 9.5, true);
+    const db = textbox(d, 240, 238, 120); db.value = aimDpi;
+    const hint = label(d, "", 24, 272, 412, 36, MUTE, 8.5);
+    const gb = [];
+    const pick = () => {
+      gb.forEach((b, k) => b.classList.toggle("sel", k === aimGame));
+      const other = AimYaw[aimGame] === 0; hint.style.color = MUTE;
+      sl.textContent = other ? "Your cm per 360" : "Sensitivity in " + AimGames[aimGame];
+      hint.textContent = other ? "cm per 360 = how far you move your mouse to turn around once. Use the same mouse and DPI as in your game." : aimGame === 3 ? "Use your horizontal sensitivity. This works with the normal mouse multiplier (0.02)." : "Use the same mouse and DPI as in your game. Find your sensitivity in the game's mouse settings.";
+    };
+    AimGames.forEach((g, i) => { gb[i] = rbtn(d, g, 24 + (i % 3) * 140, 124 + Math.trunc(i / 3) * 40, 132, 34, 2, () => { if (aimGame !== i) { aimGame = i; sb.value = AimDef[i]; } pick(); }); });
+    sb.value = aimSens || AimDef[aimGame]; pick();
+    rbtn(d, "Close", 226, 326, 100, 34, 2, () => d.close());
+    const go = rbtn(d, "Start", 336, 326, 100, 34, 2, () => {
+      const sv = parseNum(sb.value), dv = parseNum(db.value);
+      if (!(sv > 0)) { hint.textContent = "Type your sensitivity as a number, like 0.4"; hint.style.color = ACC; return; }
+      if (!(dv >= 100 && dv <= 32000)) { hint.textContent = "Type your mouse DPI as a number, like 800"; hint.style.color = ACC; return; }
+      aimSens = sb.value.trim(); aimDpi = Math.trunc(dv); d.close(); runAim();
+    }); go.classList.add("sel");
+  }
+  function runAim() {
+    const sens = parseNum(aimSens); if (!(sens > 0)) return;
+    const y0 = AimYaw[aimGame], dpc = Math.max(0.0005, Math.min(2, y0 === 0 ? 360 / (sens / 2.54 * aimDpi) : y0 * sens));
+    const Total = 20, Rad = 1.7, Fov = 103;
+    const cv = document.createElement("canvas"); cv.className = "aimrun"; document.body.appendChild(cv);
+    const g = cv.getContext("2d"), dpr = window.devicePixelRatio || 1;
+    let started = false, done = false, closed = false, shown = 0, hits = 0, misses = 0, hitMs = 0, t0 = 0;
+    let camY = 0, camP = 0, tY = 0, tP = 0, sY = 0, sP = 0, dist = 1, uY = 0, uP = 0;
+    const sMs = [], sS = [], ratios = [];
+    const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+    size(); addEventListener("resize", size);
+    const lock = () => { try { const p = cv.requestPointerLock({ unadjustedMovement: true }); if (p && p.catch) p.catch(() => { try { cv.requestPointerLock(); } catch (e) {} }); } catch (e) { try { cv.requestPointerLock(); } catch (e2) {} } };
+    const next = () => {
+      if (shown >= Total) { done = true; if (document.pointerLockElement === cv) document.exitPointerLock(); return; }
+      shown++;
+      const dd = 12 + Math.random() * 28, a = Math.random() * Math.PI * 2;
+      tY = camY + dd * Math.cos(a); tP = Math.max(-22, Math.min(22, camP + dd * Math.sin(a) * 0.55));
+      sY = camY; sP = camP; dist = Math.hypot(tY - sY, tP - sP); uY = (tY - sY) / dist; uP = (tP - sP) / dist;
+      sMs.length = 0; sS.length = 0; t0 = performance.now();
+    };
+    const flickRatio = () => {
+      if (sS.length < 3 || dist < 8) return -1;
+      const last = sMs[sMs.length - 1], n = Math.trunc(last / 10) + 2, pos = new Array(n);
+      let k = 0, cur = 0;
+      for (let b = 0; b < n; b++) { while (k < sS.length && Math.trunc(sMs[k] / 10) <= b) { cur = sS[k]; k++; } pos[b] = cur; }
+      const Wn = 4; if (n <= Wn + 2) return -1;
+      let pk = Wn, pv = 0;
+      for (let b = Wn; b < n; b++) { const v = pos[b] - pos[b - Wn]; if (v > pv) { pv = v; pk = b; } }
+      if (pv <= 0.2) return -1;
+      for (let b = pk + 1; b < n - 1; b++) if (pos[b] - pos[b - Wn] < pv * 0.12 && pos[b + 1] - pos[b + 1 - Wn] < pv * 0.12) return pos[b - Wn / 2] / dist;
+      return pos[n - 1] / dist;
+    };
+    const onMove = (e) => {
+      if (!started || done) return;
+      camY += e.movementX * dpc; camP -= e.movementY * dpc; camP = Math.max(-80, Math.min(80, camP));
+      sMs.push(Math.trunc(performance.now() - t0)); sS.push((camY - sY) * uY + (camP - sP) * uP);
+    };
+    const close = () => {
+      if (closed) return; closed = true;
+      removeEventListener("resize", size); document.removeEventListener("mousemove", onMove); document.removeEventListener("pointerlockchange", plc); removeEventListener("keydown", key, true);
+      if (document.pointerLockElement === cv) document.exitPointerLock();
+      cv.remove();
+      if (hits >= 5 || done) showAim(sens, ratios, hits, misses, hits ? Math.trunc(hitMs / hits) : 0);
+    };
+    const plc = () => { if (document.pointerLockElement !== cv && started && !done) close(); };
+    const key = (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } };
+    document.addEventListener("mousemove", onMove); document.addEventListener("pointerlockchange", plc); addEventListener("keydown", key, true);
+    cv.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      if (done) return close();
+      if (document.pointerLockElement !== cv) lock();
+      if (!started) { started = true; camY = 0; camP = 0; next(); return; }
+      const a = tY - camY, b = tP - camP;
+      if (Math.hypot(a, b) <= Rad) { hits++; hitMs += performance.now() - t0; const r = flickRatio(); if (r > 0) ratios.push(r); next(); }
+      else misses++;
+    });
+    const proj = (y, p, f, Wd, Ht) => {
+      const yr = (y - camY) * Math.PI / 180, pr = p * Math.PI / 180, cp2 = camP * Math.PI / 180;
+      const vx = Math.cos(pr) * Math.sin(yr), vy = Math.sin(pr), vz = Math.cos(pr) * Math.cos(yr);
+      const y2 = vy * Math.cos(cp2) - vz * Math.sin(cp2), z2 = vy * Math.sin(cp2) + vz * Math.cos(cp2);
+      return z2 <= 0.05 ? null : [Wd / 2 + f * vx / z2, Ht / 2 - f * y2 / z2];
+    };
+    (function frame() {
+      if (closed) return;
+      const Wd = cv.width / dpr, Ht = cv.height / dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.fillStyle = "rgb(18,18,22)"; g.fillRect(0, 0, Wd, Ht);
+      const f = Wd / 2 / Math.tan(Fov / 2 * Math.PI / 180);
+      g.strokeStyle = "rgb(38,38,46)"; g.lineWidth = 1; g.beginPath();
+      for (let k = Math.floor((camY - 70) / 10); k <= Math.ceil((camY + 70) / 10); k++) { const q = proj(k * 10, camP, f, Wd, Ht); if (q) { g.moveTo(q[0], 0); g.lineTo(q[0], Ht); } }
+      for (let p = -60; p <= 60; p += 10) { const q = proj(camY, p, f, Wd, Ht); if (q) { g.moveTo(0, q[1]); g.lineTo(Wd, q[1]); } }
+      g.stroke();
+      g.textAlign = "center"; g.textBaseline = "top";
+      const big = 'bold 26.67px "Segoe UI", "Open Sans", system-ui, sans-serif', smf = '14.67px "Segoe UI", "Open Sans", system-ui, sans-serif';
+      if (!started || done) {
+        g.fillStyle = "#fff"; g.font = big; g.fillText(done ? "Done!" : "Aim test", Wd / 2, Ht / 2 - 90);
+        g.fillStyle = "rgb(170,170,180)"; g.font = smf;
+        (done ? ["Click to see your result."] : ["Flick to each target and click it. " + Total + " targets.", "Play like you do in your game. Esc stops.", "", "Click to start."]).forEach((l, i) => g.fillText(l, Wd / 2, Ht / 2 - 40 + i * 22));
+      } else {
+        const q = proj(tY, tP, f, Wd, Ht);
+        if (q) { const r = f * Math.tan(Rad * Math.PI / 180); g.fillStyle = "rgb(225,29,72)"; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke(); }
+        g.fillStyle = "rgb(170,170,180)"; g.font = smf; g.fillText(shown + " / " + Total + "    Esc = stop", Wd / 2, 24);
+      }
+      const cx = Wd / 2, cy = Ht / 2; g.strokeStyle = "rgb(120,255,120)"; g.lineWidth = 2; g.beginPath();
+      g.moveTo(cx - 9, cy); g.lineTo(cx - 3, cy); g.moveTo(cx + 3, cy); g.lineTo(cx + 9, cy); g.moveTo(cx, cy - 9); g.lineTo(cx, cy - 3); g.moveTo(cx, cy + 3); g.lineTo(cx, cy + 9); g.stroke();
+      requestAnimationFrame(frame);
+    })();
+  }
+  function showAim(sens, ratios, hits, misses, avg) {
+    const r = ratios.slice().sort((a, b) => a - b), other = AimYaw[aimGame] === 0, dec = sens < 1 ? 3 : 2;
+    const fmtN = (v) => String(+v.toFixed(dec));
+    let head, body, tip;
+    if (r.length < 6) { head = "Not enough flicks"; body = "Hit at least 10 targets so Prisma can tell how you flick."; tip = ""; }
+    else {
+      const m = r[Math.trunc(r.length / 2)], pct = Math.round(Math.abs(m - 1) * 100), k = Math.max(0.7, Math.min(1.3, m));
+      let ns = other ? sens * k : sens / k;
+      if (m > 1.06) { head = "You overflick"; body = "Your first flick goes about " + pct + "% too far, then you pull back. That costs time."; }
+      else if (m < 0.94) { head = "You underflick"; body = "Your first flick stops about " + pct + "% short, then you creep to the target. That costs time."; }
+      else { head = "Your sensitivity fits you"; body = "Your first flick lands close to the target (within " + Math.max(1, pct) + "%). Nice!"; ns = sens; }
+      const sNow = fmtN(sens), sNew = fmtN(ns);
+      if (ns === sens || sNew === sNow) tip = other ? "Keep your " + sNow + " cm per 360." : "Keep your sensitivity at " + sNow + " in " + AimGames[aimGame] + ".";
+      else tip = other ? "Try " + sNew + " cm per 360 instead of " + sNow + "." : "Try sensitivity " + sNew + " instead of " + sNow + " in " + AimGames[aimGame] + ".";
+      if (!other) { const cm = (v) => (360 / (AimYaw[aimGame] * v * aimDpi) * 2.54).toFixed(1); tip += " (" + cm(sens) + " cm per 360 now" + (sNew !== sNow ? ", " + cm(ns) + " cm with the new one)" : ")"); }
+    }
+    const d = dlg(460, 330);
+    label(d, head, 24, 20, 412, 32, "#fff", 16, true);
+    label(d, body, 24, 60, 412, 40, MUTE, 9.5);
+    label(d, tip, 24, 106, 412, 56, ACC, 10.5, true);
+    label(d, "Targets hit: " + hits + " / 20     Missed clicks: " + misses + "     Avg time: " + avg + " ms", 24, 172, 412, 22, "#fff", 9.5);
+    label(d, "Results vary. Do the test 2 or 3 times before you change your sensitivity. A small change of 5 to 10% is often enough. In the browser, mouse settings can change the result: the app reads your mouse directly.", 24, 204, 412, 56, MUTE, 8.5);
+    rbtn(d, "Try again", 206, 274, 120, 34, 2, () => { d.close(); runAim(); });
+    rbtn(d, "Close", 336, 274, 100, 34, 2, () => d.close()).classList.add("sel");
+  }
 
   // first-run tour
   const tT = ["Welcome to Prisma", "Colour", "Presets", "Themes", "Optimize", "Crosshair", "Overlay", "Games", "Binds", "Account", "Settings", "About", "You are ready"];
