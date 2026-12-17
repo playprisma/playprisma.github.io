@@ -14,9 +14,9 @@ def page(name, slug, title, desc, body, sb=True):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <link rel="icon" href="assets/icon-64.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 {lib}<script src="config.js" defer></script>
-<script src="app.js?v=11" defer></script>
+<script src="app.js?v=12" defer></script>
 </head>
 <body data-page="{slug}">
 <header class="site"></header>
@@ -37,7 +37,7 @@ def ico(d):
 home = r'''<section class="hero"><div class="wrap">
  <div class="top">
   <div class="in">
-   <p class="new">New in V1.03: aim test, colour-blind modes and a refresh rate fix. <a href="#inside">See the tools</a></p>
+   <p class="new">New in V1.04: a much smoother aim test with raw mouse input and a speed check. <a href="#inside">See the tools</a></p>
    <h1>Turn your game colours up to 300%.</h1>
   </div>
   <div class="in">

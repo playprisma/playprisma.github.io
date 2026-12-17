@@ -43,7 +43,7 @@
   async function latestRelease() {
     const t = await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text();
     const v = t.split("\n")[0].trim().replace(/^v/i, "");
-    return { tag: "V" + v, date: "2026-12-16", url: "download.html", notes: "", asset: { url: "downloads/Prisma-Setup.exe", size: 2785637, digest: "sha256:34e1b4376e894a5772de15466168230c998c9bd8d231f0a200c96a505567759c" } };
+    return { tag: "V" + v, date: "2026-12-17", url: "download.html", notes: "", asset: { url: "downloads/Prisma-Setup.exe", size: 2789657, digest: "sha256:b9d98f208957e1ee2efcc9bb2397983a09ad3e024bd22810b01889a02805add9" } };
   }
   const dlLinks = document.querySelectorAll("[data-dl]");
   dlLinks.forEach((a) => (a.href = DL_FALLBACK));

@@ -1,4 +1,4 @@
-// Prisma V1.03 browser replica, ported from Prisma.cs.
+// Prisma V1.04 browser replica, ported from Prisma.cs.
 (() => {
   "use strict";
   const host = document.getElementById("prismaWrap");
@@ -167,7 +167,7 @@
   const logoSvg = (sz) => `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><defs><linearGradient id="lg${sz}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--acc2)"/></linearGradient></defs><polygon points="32,3 60,32 32,61 4,32" fill="url(#lg${sz})"/><polygon points="32,3 60,32 32,32" fill="rgba(255,255,255,.35)"/><path d="M4 32H60M32 3V61" stroke="rgba(255,255,255,.59)" stroke-width="2"/></svg>`;
   const logo = box(root, "", 18, 14, 32, 32); logo.innerHTML = logoSvg(32); logo.style.cursor = "pointer";
   const brand = label(root, "P R I S M A", 58, 18, 124, 28, "#fff", 13, true); brand.style.cursor = "pointer";
-  box(root, "bubble", 188, 23, 58, 22).textContent = "V1.03";
+  box(root, "bubble", 188, 23, 58, 22).textContent = "V1.04";
   logo.onclick = brand.onclick = () => showSplashScreen();
   box(root, "streak", 0, 62, 460, 3);
   const capBtn = (x, kind) => { const c = box(root, "cap " + (kind ? "x" : ""), x, 16, 34, 30); radEls.push([c, 30]);
@@ -376,7 +376,7 @@
     "1. Move the sliders and drag the line on the picture to compare before and after.  2. Press Load screenshot to add your own pictures. Click one in the strip to switch to it, or click the x on it to delete it.  3. Turn on Whole screen to apply the look to your real screen.  4. Save looks you like on the Presets tab.",
     "Start with Windows opens Prisma minimised when you sign in. Minimising keeps it running as normal. Closing the window leaves your colours applied. Turn Whole screen off first if you want normal colours back.",
     "If saturation does nothing, update your NVIDIA driver and restart Prisma. The message under the sliders shows the exact reason. If colours look wrong, press Reset all displays or turn Whole screen off. Your settings are stored in %APPDATA%\\Prisma.",
-    "Prisma is a small personal project made for gamers who want their games to look and run better. New tools are added all the time. Accounts let you sync your looks to another PC. Version V1.03."];
+    "Prisma is a small personal project made for gamers who want their games to look and run better. New tools are added all the time. Accounts let you sync your looks to another PC. Version V1.04."];
   const aHead = [], aBody = [], aOpen = [];
   aText.forEach((t, i) => {
     const h = rbtn(ab, "", 8, 0, 862, 34, 2, () => { aOpen[i] = !aOpen[i]; aboutLayout(); }); h.classList.add("left", "acc");
