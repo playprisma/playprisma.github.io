@@ -945,7 +945,7 @@
       best.textContent = bi < 0 ? "No answers. Check your internet." : "Best: " + PingReg[bi][0] + ", " + bv + " ms";
     })();
   }
-  const AimGames = ["Valorant", "CS2", "Apex Legends", "R6 Siege", "Fortnite", "Other (cm/360)"], AimYaw = [0.07, 0.022, 0.022, 0.00572958, 0.005555, 0], AimDef = ["0.4", "1.5", "1.5", "10", "8", "35"];
+  const AimGames = ["Valorant", "CS2", "Apex Legends", "R6 Siege", "Fortnite", "Other (cm/360)"], AimYaw = [0.07, 0.022, 0.022, 0.00572958, 0.005555, 0], AimDef = ["0.4", "1.5", "1.5", "10", "8", "35"], AimMin = [0.05, 0.1, 0.1, 1, 1, 5], AimMax = [5, 20, 20, 100, 100, 200];
   let aimGame = 0, aimDpi = 800, aimSens = "";
   const parseNum = (t) => { const v = parseFloat(String(t).trim().replace(",", ".")); return isFinite(v) && v > 0 ? v : NaN; };
   function openAim() {
@@ -957,21 +957,24 @@
     label(d, "Mouse DPI", 240, 214, 180, 20, "#fff", 9.5, true);
     const db = textbox(d, 240, 238, 120); db.value = aimDpi;
     const hint = label(d, "", 24, 272, 412, 36, MUTE, 8.5);
-    const gb = [];
+    const gb = []; let sel = aimSens ? aimGame : -1;
     const pick = () => {
-      gb.forEach((b, k) => b.classList.toggle("sel", k === aimGame));
-      const other = AimYaw[aimGame] === 0; hint.style.color = MUTE;
-      sl.textContent = other ? "Your cm per 360" : "Sensitivity in " + AimGames[aimGame];
-      hint.textContent = other ? "cm per 360 = how far you move your mouse to turn around once. Use the same mouse and DPI as in your game." : aimGame === 3 ? "Use your horizontal sensitivity. This works with the normal mouse multiplier (0.02)." : "Use the same mouse and DPI as in your game. Find your sensitivity in the game's mouse settings.";
+      gb.forEach((b, k) => b.classList.toggle("sel", k === sel)); hint.style.color = MUTE;
+      if (sel < 0) { sl.textContent = "Sensitivity"; hint.textContent = "Pick your game first. The sensitivity must be the one from that game."; return; }
+      const other = AimYaw[sel] === 0;
+      sl.textContent = other ? "Your cm per 360" : "Sensitivity in " + AimGames[sel];
+      hint.textContent = other ? "cm per 360 = how far you move your mouse to turn around once. Use the same mouse and DPI as in your game." : sel === 3 ? "Use your horizontal sensitivity. This works with the normal mouse multiplier (0.02)." : "Use the same mouse and DPI as in your game. Find your sensitivity in the game's mouse settings.";
     };
-    AimGames.forEach((g, i) => { gb[i] = rbtn(d, g, 24 + (i % 3) * 140, 124 + Math.trunc(i / 3) * 40, 132, 34, 2, () => { if (aimGame !== i) { aimGame = i; sb.value = AimDef[i]; } pick(); }); });
-    sb.value = aimSens || AimDef[aimGame]; pick();
+    AimGames.forEach((g, i) => { gb[i] = rbtn(d, g, 24 + (i % 3) * 140, 124 + Math.trunc(i / 3) * 40, 132, 34, 2, () => { if (sel !== i) { sel = i; sb.value = AimDef[i]; } pick(); }); });
+    sb.value = aimSens || ""; pick();
     rbtn(d, "Close", 226, 326, 100, 34, 2, () => d.close());
     const go = rbtn(d, "Start", 336, 326, 100, 34, 2, () => {
       const sv = parseNum(sb.value), dv = parseNum(db.value);
+      if (sel < 0) { hint.textContent = "Pick your game first."; hint.style.color = ACC; return; }
       if (!(sv > 0)) { hint.textContent = "Type your sensitivity as a number, like 0.4"; hint.style.color = ACC; return; }
       if (!(dv >= 100 && dv <= 32000)) { hint.textContent = "Type your mouse DPI as a number, like 800"; hint.style.color = ACC; return; }
-      aimSens = sb.value.trim(); aimDpi = Math.trunc(dv); d.close(); runAim();
+      if (sv < AimMin[sel] || sv > AimMax[sel]) { hint.textContent = sb.value.trim() + " is not a normal " + (AimYaw[sel] === 0 ? "cm per 360" : AimGames[sel] + " sensitivity") + ". Is the right game picked?"; hint.style.color = ACC; return; }
+      aimGame = sel; aimSens = sb.value.trim(); aimDpi = Math.trunc(dv); d.close(); runAim();
     }); go.classList.add("sel");
   }
   function runAim() {

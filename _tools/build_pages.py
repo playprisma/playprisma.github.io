@@ -14,9 +14,9 @@ def page(name, slug, title, desc, body, sb=True):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <link rel="icon" href="assets/icon-64.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 {lib}<script src="config.js" defer></script>
-<script src="app.js?v=10" defer></script>
+<script src="app.js?v=11" defer></script>
 </head>
 <body data-page="{slug}">
 <header class="site"></header>
